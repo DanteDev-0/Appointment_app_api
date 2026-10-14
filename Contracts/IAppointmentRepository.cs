@@ -11,5 +11,6 @@ namespace Appointment_app_api.Contracts
         void CreateAppointment(Appointment appointment);
         void Update(Appointment appointment);
         void DeleteAppointment(Appointment appointment);
+        bool CheckExistAnonymousName(string anonymousName);
     }
 }

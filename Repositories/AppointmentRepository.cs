@@ -22,5 +22,14 @@ namespace Appointment_app_api.Repositories
 
         public void DeleteAppointment(Appointment appointment) =>
             Delete(appointment);
+
+        public bool CheckExistAnonymousName(string anonymousName)
+        {
+            return FindByCondition(a =>
+                a.AnonymousName == anonymousName &&
+                a.AppointmentStatus != AppointmentStatus.Available,
+                trackChanges: false).Any();
+
+        }
     }
 }

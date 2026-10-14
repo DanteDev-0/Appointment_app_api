@@ -1,5 +1,3 @@
-
-
 using Appointment_app_api.Contracts;
 using Appointment_app_api.Data;
 using Appointment_app_api.Repositories;
@@ -16,10 +14,12 @@ namespace Appointment_app_api.Extensions
 
         public static void ConfigureRepositoryManager(this IServiceCollection services) =>
             services.AddScoped<IRepositoryManager, RepositoryManager>();
-        public static void ConfigureServiceManager(this IServiceCollection services)
-        {
+
+        public static void ConfigureServiceManager(this IServiceCollection services) =>
             services.AddScoped<IServiceManager, ServiceManager>();
-        }
+
+        public static void ConfigureAnonymousNameService(this IServiceCollection services) =>
+            services.AddScoped<IAnonymousNameService, AnonymousNameService>();
     }
 
 }

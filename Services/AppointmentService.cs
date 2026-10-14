@@ -6,9 +6,10 @@ using Appointment_app_api.models;
 
 namespace Appointment_app_api.Services
 {
-    public class AppointmentService(IRepositoryManager manager) : IAppointmentService
+    public class AppointmentService(IRepositoryManager manager, IAnonymousNameService anonymousNameService) : IAppointmentService
     {
         private readonly IRepositoryManager _manager = manager;
+        private readonly IAnonymousNameService _anonymousNameService = anonymousNameService;
 
         public IEnumerable<Appointment> GetAllAppointments(bool trackChanges) =>
             _manager.Appointment.GetAllAppointments(trackChanges).ToList();
@@ -61,13 +62,22 @@ namespace Appointment_app_api.Services
                 throw new Exception("hata");
             }
 
-            existBook.AnonymousName = "A-42";
+            string generatedName;
+            bool isNameUsed;
+
+            do
+            {
+                generatedName = _anonymousNameService.GenerateAnonymousName();
+                isNameUsed = _manager.Appointment.CheckExistAnonymousName(generatedName);
+
+            } while (isNameUsed);
+
+            existBook.AnonymousName = generatedName;
             existBook.AppointmentStatus = AppointmentStatus.Pending;
 
             _manager.Save();
 
             return existBook.AnonymousName;
-
         }
 
         public IEnumerable<Appointment> GetPendingAppointments(bool trackChanges)

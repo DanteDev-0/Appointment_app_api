@@ -1,6 +1,5 @@
 using Appointment_app_api.Contracts;
 
-
 namespace Appointment_app_api.Services
 {
     public class AnonymousNameService : IAnonymousNameService
@@ -19,6 +18,11 @@ namespace Appointment_app_api.Services
 
             return $"{firstLetter}{secondLetter}-{randomNumber}";
 
+        }
+
+        public string GenerateSecretCode()
+        {
+            return new Random().Next(1000, 10000).ToString();
         }
     }
 }

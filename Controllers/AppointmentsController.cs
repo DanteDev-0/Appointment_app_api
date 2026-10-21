@@ -41,8 +41,8 @@ public class AppointmentsController(IServiceManager service) : ControllerBase
     [HttpPost("book")]
     public IActionResult BookAppointment([FromBody] AppointmentBookDto appointmentBookDto)
     {
-        var ticketCode = _service.AppointmentService.BookAppointment(appointmentBookDto);
-        return Ok(new { TicketCode = ticketCode });
+        var (TicketCode, SecretCode) = _service.AppointmentService.BookAppointment(appointmentBookDto);
+        return Ok(new { TicketCode, SecretCode });
     }
 
     [HttpPut("approve/{id}")]
@@ -57,6 +57,14 @@ public class AppointmentsController(IServiceManager service) : ControllerBase
     {
         _service.AppointmentService.RejectAppointment(id);
         return Ok();
+    }
+
+    [HttpPut("cancel")]
+
+    public IActionResult CancelAppointment([FromBody] AppointmentCancelDto appointmentCancelDto)
+    {
+        _service.AppointmentService.CancelAppointment(appointmentCancelDto);
+        return Ok(new { message = "randevu bosa cikti" });
     }
 
 }

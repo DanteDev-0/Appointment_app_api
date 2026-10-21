@@ -11,10 +11,21 @@ namespace Appointment_app_api.Services
         private readonly IRepositoryManager _manager = manager;
         private readonly IAnonymousNameService _anonymousNameService = anonymousNameService;
 
-        public IEnumerable<Appointment> GetAllAppointments(bool trackChanges) =>
-            _manager.Appointment.GetAllAppointments(trackChanges).ToList();
+        public IEnumerable<AppointmentResultDto> GetAllAppointments(bool trackChanges)
+        {
+            var appointments = _manager.Appointment.GetAllAppointments(trackChanges).ToList();
+            var dtoList = appointments.Select(a => new AppointmentResultDto(
+                a.Id,
+                a.AppointmentDate,
+                a.TimeSlot,
+                a.AppointmentStatus,
+                a.AnonymousName
+            )).ToList();
 
-        public IEnumerable<Appointment> GetAvailableAppointments(bool trackChanges)
+            return dtoList;
+        }
+
+        public IEnumerable<AppointmentResultDto> GetAvailableAppointments(bool trackChanges)
         {
             var todayDate = DateTime.Today;
             var todayAppointments = _manager.Appointment.GetAllAppointments(trackChanges).Where(x => x.AppointmentDate.Date == todayDate).ToList();
@@ -33,6 +44,7 @@ namespace Appointment_app_api.Services
 
                     };
                     _manager.Appointment.CreateAppointment(newAppointment);
+                    todayAppointments.Add(newAppointment);
 
                     dayStarterTime = dayStarterTime.AddMinutes(30);
                     if (dayStarterTime == new TimeOnly(12, 00))
@@ -44,16 +56,47 @@ namespace Appointment_app_api.Services
                 _manager.Save();
 
             }
-            return _manager.Appointment.GetAvailableAppointments(trackChanges).Where(x => x.AppointmentStatus == AppointmentStatus.Available);
+            var dtoList = todayAppointments.Where(a => a.AppointmentStatus == AppointmentStatus.Available).Select(a => new AppointmentResultDto(
+                a.Id,
+                a.AppointmentDate,
+                a.TimeSlot,
+                a.AppointmentStatus,
+                a.AnonymousName
+            )).ToList();
+
+            return dtoList;
         }
 
-        public Appointment GetOneAppointmentById(int id, bool trackChanges)
+        public IEnumerable<AppointmentResultDto> GetPendingAppointments(bool trackChanges)
         {
-            var appointment = _manager.Appointment.GetAppointmentById(id, trackChanges) ?? throw new Exception("");
-            return appointment;
+            var pendingAppointments = _manager.Appointment.GetAllAppointments(trackChanges)
+                .Where(a => a.AppointmentStatus == AppointmentStatus.Pending).Select(a => new AppointmentResultDto(
+                a.Id,
+                a.AppointmentDate,
+                a.TimeSlot,
+                a.AppointmentStatus,
+                a.AnonymousName
+            )).ToList();
+
+            return pendingAppointments;
+
+            //  Bu method signalR ile kullanilacak
         }
 
-        public string BookAppointment(AppointmentBookDto appointmentBookDto)
+        public AppointmentResultDto GetOneAppointmentById(int id, bool trackChanges)
+        {
+            var appointment = _manager.Appointment.GetAppointmentById(id, trackChanges) ?? throw new Exception("msj");
+
+            return new AppointmentResultDto(
+                appointment.Id,
+                appointment.AppointmentDate,
+                appointment.TimeSlot,
+                appointment.AppointmentStatus,
+                appointment.AnonymousName
+            );
+        }
+
+        public (string TicketCode, string SecretCode) BookAppointment(AppointmentBookDto appointmentBookDto)
         {
             var existBook = _manager.Appointment.GetAppointmentById(appointmentBookDto.Id, true);
 
@@ -61,6 +104,7 @@ namespace Appointment_app_api.Services
             {
                 throw new Exception("hata");
             }
+
 
             string generatedName;
             bool isNameUsed;
@@ -73,22 +117,12 @@ namespace Appointment_app_api.Services
             } while (isNameUsed);
 
             existBook.AnonymousName = generatedName;
+            existBook.SecretCode = _anonymousNameService.GenerateSecretCode();
             existBook.AppointmentStatus = AppointmentStatus.Pending;
 
             _manager.Save();
 
-            return existBook.AnonymousName;
-        }
-
-        public IEnumerable<Appointment> GetPendingAppointments(bool trackChanges)
-        {
-            var pendingAppointments = _manager.Appointment.GetAllAppointments(trackChanges)
-                .Where(a => a.AppointmentStatus == AppointmentStatus.Pending)
-                .ToList();
-
-            return pendingAppointments;
-
-            //  Bu method signalR ile kullanilacak
+            return (existBook.AnonymousName, existBook.SecretCode);
         }
 
         public void ApproveAppointment(int id)
@@ -115,6 +149,28 @@ namespace Appointment_app_api.Services
             existingAppointment.AppointmentStatus = AppointmentStatus.Available;
             existingAppointment.AnonymousName = null;
             _manager.Save();
+        }
+
+        public void CancelAppointment(AppointmentCancelDto appointmentCancel)
+        {
+            var cancelAppointment = _manager.Appointment.GetAppointmentById(appointmentCancel.Id, true);
+
+            if (cancelAppointment is null || cancelAppointment.AppointmentStatus != AppointmentStatus.Pending)
+            {
+                throw new Exception("hata");
+            }
+
+            if (cancelAppointment.SecretCode != appointmentCancel.SecretCode)
+            {
+                throw new Exception("hata");
+            }
+
+            cancelAppointment.SecretCode = null;
+            cancelAppointment.AnonymousName = null;
+            cancelAppointment.AppointmentStatus = AppointmentStatus.Available;
+
+            _manager.Save();
+
         }
     }
 

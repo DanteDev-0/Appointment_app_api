@@ -1,8 +1,10 @@
+using Appointment_app_api.BackgroundServices;
 using Appointment_app_api.Contracts;
 using Appointment_app_api.Data;
 using Appointment_app_api.Repositories;
 using Appointment_app_api.Services;
 using Microsoft.EntityFrameworkCore;
+using Serilog;
 
 namespace Appointment_app_api.Extensions
 {
@@ -20,6 +22,26 @@ namespace Appointment_app_api.Extensions
 
         public static void ConfigureAnonymousNameService(this IServiceCollection services) =>
             services.AddScoped<IAnonymousNameService, AnonymousNameService>();
+
+        public static void ConfigureBackGroundService(this IServiceCollection services) =>
+            services.AddHostedService<AppointmentGeneratorService>();
+
+        public static void ConfigureMapper(this IServiceCollection services) =>
+            services.AddAutoMapper(config =>
+            {
+                config.AddMaps(typeof(Program));
+            });
+
+        public static void ConfigureLogger(this ConfigureHostBuilder host)
+        {
+            host.UseSerilog((context, configuration) =>
+            {
+                configuration
+                    .WriteTo.Console()
+                    .WriteTo.File("Logs/logs-.txt", rollingInterval: RollingInterval.Day);
+            });
+        }
     }
+
 
 }

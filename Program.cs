@@ -3,16 +3,16 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Host.ConfigureLogger();
 builder.Services.AddOpenApi();
 builder.Services.ConfigureSqlContext(builder.Configuration);
 builder.Services.ConfigureRepositoryManager();
 builder.Services.ConfigureServiceManager();
 builder.Services.AddControllers();
 builder.Services.ConfigureAnonymousNameService();
-builder.Services.AddAutoMapper(config =>
-{
-    config.AddMaps(typeof(Program));
-});
+builder.Services.ConfigureBackGroundService();
+builder.Services.ConfigureMapper();
+builder.Services.ConfigureBackGroundService();
 
 
 var app = builder.Build();

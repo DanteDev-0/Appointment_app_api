@@ -5,14 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Appointment_app_api.Repositories
 {
-    public abstract class RepositoryBase<T> : IRepositoryBase<T> where T : class
+    public abstract class RepositoryBase<T>(AppDbContext context) : IRepositoryBase<T> where T : class
     {
-        protected readonly AppDbContext _context;
-
-        protected RepositoryBase(AppDbContext context)
-        {
-            _context = context;
-        }
+        protected readonly AppDbContext _context = context;
 
         public IQueryable<T> FindAll(bool trackChanges) =>
             !trackChanges ? _context.Set<T>().AsNoTracking() : _context.Set<T>();

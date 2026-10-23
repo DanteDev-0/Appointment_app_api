@@ -8,7 +8,7 @@ namespace Appointment_app_api.Utils
     {
         public MappingProfile()
         {
-            CreateMap<AppointmentBookDto, Appointment>();
+            CreateMap<Appointment, AppointmentResultDto>();
         }
     }
 }

@@ -26,6 +26,9 @@ namespace Appointment_app_api.Extensions
         public static void ConfigureBackGroundService(this IServiceCollection services) =>
             services.AddHostedService<AppointmentGeneratorService>();
 
+        public static void ConfigureLoggerService(this IServiceCollection services) =>
+            services.AddSingleton<ILoggerService, LoggerService>();
+
         public static void ConfigureMapper(this IServiceCollection services) =>
             services.AddAutoMapper(config =>
             {
@@ -38,7 +41,13 @@ namespace Appointment_app_api.Extensions
             {
                 configuration
                     .WriteTo.Console()
-                    .WriteTo.File("Logs/logs-.txt", rollingInterval: RollingInterval.Day);
+                    .WriteTo.File(
+                                path: "Logs/logs-.txt",
+                                rollingInterval: RollingInterval.Day,
+                                fileSizeLimitBytes: 10 * 1024 * 1024,
+                                rollOnFileSizeLimit: true,
+                                retainedFileCountLimit: 30
+                                );
             });
         }
     }

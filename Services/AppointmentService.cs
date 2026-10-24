@@ -6,11 +6,11 @@ using AutoMapper.QueryableExtensions;
 
 namespace Appointment_app_api.Services
 {
-    public class AppointmentService(IRepositoryManager manager, IAnonymousNameService anonymousNameService, Mapper mapper) : IAppointmentService
+    public class AppointmentService(IRepositoryManager manager, IAnonymousNameService anonymousNameService, IMapper mapper) : IAppointmentService
     {
         private readonly IRepositoryManager _manager = manager;
         private readonly IAnonymousNameService _anonymousNameService = anonymousNameService;
-        private readonly Mapper _mapper = mapper;
+        private readonly IMapper _mapper = mapper;
 
         public IEnumerable<AppointmentResultDto> GetAllAppointments(bool trackChanges)
         {
@@ -40,8 +40,12 @@ namespace Appointment_app_api.Services
             //  Bu method signalR ile kullanilacak
         }
 
-        public AppointmentResultDto GetOneAppointmentById(int id, bool trackChanges) =>
-            _mapper.Map<AppointmentResultDto>(_manager.Appointment.GetAppointmentById(id, trackChanges));
+        public AppointmentResultDto GetOneAppointmentById(int id, bool trackChanges)
+        {
+            var appointment = _manager.Appointment.GetAppointmentById(id, trackChanges) ?? throw new Exception($"{id} numaralı randevu sistemde bulunamadı.");
+
+            return _mapper.Map<AppointmentResultDto>(appointment);
+        }
 
         public (string TicketCode, string SecretCode) BookAppointment(AppointmentBookDto appointmentBookDto)
         {
